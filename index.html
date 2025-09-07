@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<!-- 没啥可看的 -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WEB-BOX,不只WEB</title>
+    <script>
+        //没啥可看的
+        const originalWarn = console.warn;//没啥可看的
+        console.warn = function (message) {//没啥可看的
+            if (typeof message === 'string' && message.includes('cdn.tailwindcss.com should not be used in production')) {//没啥可看的
+                return;//没啥可看的
+            }//没啥可看的
+            originalWarn.apply(console, arguments);//没啥可看的
+        };//没啥可看的
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8EA6CB',
+                        secondary: '#A0B688',
+                        accent: '#D4C0A1',
+                        light: '#FCFCFC',
+                        dark: '#1A1A2E',
+                        progress: '#8AB4F8',
+                        title: '#5A78B7',
+                    },
+                    fontFamily: {
+                        handwriting: ['"Kalam"', '"Permanent Marker"', 'cursive'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .glass-effect {
+                background: rgba(255, 255, 255, 0.18);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border: 1px solid rgba(255, 255, 255, 0.25);
+            }
+
+            .glass-card {
+                background: rgba(255, 255, 255, 0.15);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+
+                .glass-card:hover {
+                    transform: translateY(-8px) scale(1.02);
+                    box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.2);
+                }
+
+            .progress-container {
+                position: fixed;
+                left: 16px;
+                top: 0;
+                height: 100vh;
+                width: 4px;
+                z-index: 50;
+                background-color: rgba(142, 166, 203, 0.1);
+                border-radius: 2px;
+            }
+
+            .progress-bar {
+                position: absolute;
+                width: 100%;
+                background: linear-gradient(to bottom, #8EA6CB, #B4C2DF);
+                border-radius: 2px;
+                transition: height 0.1s linear;
+            }
+
+            .progress-percentage {
+                position: fixed;
+                left: 30px;
+                top: 20px;
+                font-size: 14px;
+                font-weight: bold;
+                color: #8EA6CB;
+                z-index: 51;
+                transition: all 0.3s ease;
+                font-family: 'Kalam', cursive;
+            }
+
+            .dark .progress-percentage {
+                color: #B4C2DF;
+            }
+
+            .progress-marker {
+                position: absolute;
+                left: -8px;
+                width: 18px;
+                height: 18px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transform: translateY(-50%);
+                transition: all 0.4s ease;
+                opacity: 0.6;
+            }
+
+                .progress-marker.active {
+                    opacity: 1;
+                    transform: translateY(-50%) scale(1.2);
+                }
+
+            .progress-marker-text {
+                position: absolute;
+                left: 24px;
+                white-space: nowrap;
+                font-size: 14px;
+                transition: all 0.4s ease;
+                transform: translateY(-50%);
+                opacity: 0.6;
+                font-family: 'Kalam', cursive;
+            }
+
+            .progress-marker.active .progress-marker-text {
+                opacity: 1;
+                font-weight: 700;
+            }
+
+            .parallax-bg {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: #FCFCFC;
+                z-index: -1;
+                overflow: hidden;
+            }
+
+            .bg-circle {
+                position: absolute;
+                border-radius: 50%;
+                opacity: 0.12;
+                transition: transform 1.2s cubic-bezier(0.33, 1, 0.68, 1);
+                will-change: transform;
+            }
+
+            .section-transition {
+                opacity: 0;
+                transform: translateY(30px);
+                transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+
+            .section-visible {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            .theme-toggle-container {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 100;
+            }
+
+            .theme-toggle {
+                width: 60px;
+                height: 30px;
+                border-radius: 15px;
+                background-color: #e0e0e0;
+                cursor: pointer;
+                transition: all 0.5s cubic-bezier(0.33, 1, 0.68, 1);
+                display: flex;
+                align-items: center;
+                padding: 0 3px;
+                position: relative;
+                overflow: hidden;
+            }
+
+                .theme-toggle.dark {
+                    background-color: #8EA6CB;
+                }
+
+            .toggle-thumb {
+                width: 24px;
+                height: 24px;
+                border-radius: 50%;
+                background-color: white;
+                transition: transform 0.5s cubic-bezier(0.33, 1, 0.68, 1);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+                z-index: 2;
+            }
+
+            .theme-toggle.dark .toggle-thumb {
+                transform: translateX(30px);
+            }
+
+            .toggle-icon {
+                position: absolute;
+                top: 50%;
+                transform: translateY(-50%);
+                transition: opacity 0.5s ease;
+                font-size: 14px;
+                z-index: 1;
+            }
+
+            .moon-icon {
+                left: 8px;
+                opacity: 1;
+            }
+
+            .theme-toggle.dark .moon-icon {
+                opacity: 0;
+            }
+
+            .sun-icon {
+                right: 8px;
+                opacity: 0;
+            }
+
+            .theme-toggle.dark .sun-icon {
+                opacity: 1;
+            }
+
+            .emoji-container {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                pointer-events: none;
+                z-index: 999;
+                overflow: hidden;
+            }
+
+            .emoji-100 {
+                position: absolute;
+                font-size: 24px;
+                opacity: 0;
+                animation: fall linear forwards;
+            }
+
+            @keyframes fall {
+                0% {
+                    transform: translateY(-50px) rotate(0deg);
+                    opacity: 1;
+                }
+
+                100% {
+                    transform: translateY(100vh) rotate(360deg);
+                    opacity: 0;
+                }
+            }
+        }
+
+        .dark {
+            color: white;
+        }
+
+            .dark .parallax-bg {
+                background-color: #1A1A2E;
+            }
+
+            .dark .bg-circle {
+                opacity: 0.18;
+            }
+
+            .dark .glass-effect {
+                background: rgba(30, 30, 40, 0.6);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .dark .glass-card {
+                background: rgba(30, 30, 40, 0.5);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4);
+            }
+
+                .dark .glass-card:hover {
+                    box-shadow: 0 12px 40px 0 rgba(142, 166, 203, 0.3);
+                }
+
+            .dark .text-gray-700, .dark .text-gray-600, .dark .text-gray-500 {
+                color: rgba(255, 255, 255, 0.8);
+            }
+
+            .dark .progress-container {
+                background-color: rgba(255, 255, 255, 0.1);
+            }
+    </style>
+    <script>
+        // 禁用右键菜单
+        document.addEventListener('contextmenu', function (e) {
+            e.preventDefault();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.keyCode === 123) {
+                e.preventDefault();
+            }
+            if (e.ctrlKey && e.shiftKey && e.keyCode === 73) {
+                e.preventDefault();
+            }
+            if (e.ctrlKey && e.shiftKey && e.keyCode === 74) {
+                e.preventDefault();
+            }
+            if (e.ctrlKey && e.keyCode === 85) {
+                e.preventDefault();
+            }
+        });
+        if (window.addEventListener) {
+            window.addEventListener('devtoolschange', function (e) {
+                if (e.detail.isOpen) {
+                }
+            });
+        }
+    </script>
+</head>
+<!-- 没啥可看的 -->
+<body class="min-h-screen overflow-x-hidden font-handwriting text-gray-800 transition-colors 1.2s cubic-bezier(0.33, 1, 0.68, 1)">
+    <div class="theme-toggle-container">
+        <div class="theme-toggle" id="themeToggle">
+            <div class="toggle-thumb"></div>
+            <span class="toggle-icon moon-icon">🌙</span>
+            <span class="toggle-icon sun-icon">☀</span>
+        </div>
+    </div>
+    <div class="parallax-bg" id="parallaxBg">
+    </div>
+    <div class="progress-container hidden md:block">
+        <div class="progress-bar h-0" id="progressBar"></div>
+        <div class="progress-percentage" id="progressPercentage">0%</div>
+        <div class="progress-marker active" data-target="hero" style="top: 15%">
+            <i class="fa fa-arrow-right text-primary"></i>
+            <span class="progress-marker-text">首页</span>
+        </div>
+        <div class="progress-marker" data-target="services" style="top: 35%">
+            <i class="fa fa-arrow-right text-primary opacity-0"></i>
+            <span class="progress-marker-text">服务项目</span>
+        </div>
+        <div class="progress-marker" data-target="details" style="top: 65%">
+            <i class="fa fa-arrow-right text-primary opacity-0"></i>
+            <span class="progress-marker-text">详细介绍</span>
+        </div>
+        <div class="progress-marker" data-target="contact" style="top: 90%">
+            <i class="fa fa-arrow-right text-primary opacity-0"></i>
+            <span class="progress-marker-text">联系我们</span>
+        </div>
+    </div>
+    <main class="container mx-auto pt-16 px-6 md:px-12 pb-20 relative">
+        <section id="hero" class="text-center mb-20 md:mb-32 min-h-[70vh] flex flex-col justify-center section-transition section-visible">
+            <div class="text-2xl md:text-3xl font-bold tracking-wide mb-10">
+                <span class="text-primary">WEB</span>&<span class="text-accent">程序</span>
+            </div>
+            <h1 class="text-4xl md:text-6xl font-bold mb-6 leading-tight text-title">
+                专业程序代写与<br class="md:hidden">快速开发服务
+            </h1>
+            <p class="text-lg md:text-xl text-gray-700 max-w-3xl mx-auto">
+                无论是简单的脚本编写，还是较为完整的应用开发，我们都能满足您的需求，价格合理，交付及时。
+            </p>
+            <div class="mt-10">
+                <a href="#contact" class="glass-card inline-block px-8 py-3 rounded-full font-medium hover:bg-white/20 transition-all 0.4s ease transform hover:scale-105">
+                    立即咨询 <i class="fa fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </section>
+        <section id="services" class="mb-20 md:mb-32 min-h-[70vh] flex flex-col justify-center section-transition">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center text-title">我们的服务项目</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+                <div class="glass-card rounded-2xl p-6 section-transition">
+                    <div class="text-primary text-4xl mb-4">
+                        <i class="fa fa-globe"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-title">网站快速开发</h3>
+                    <p class="text-gray-700">
+                        快速搭建各类轻量网站，从简单展示页到功能丰富的交互网站，满足您的业务需求。
+                    </p>
+                </div>
+                <div class="glass-card rounded-2xl p-6 section-transition" style="transition-delay: 120ms">
+                    <div class="text-primary text-4xl mb-4">
+                        <i class="fa fa-laptop"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-title">程序代写</h3>
+                    <p class="text-gray-700">
+                        提供C++、Python、Java等主流编程语言的程序代写服务，解决您的编程难题。
+                    </p>
+                </div>
+                <div class="glass-card rounded-2xl p-6 section-transition" style="transition-delay: 180ms">
+                    <div class="text-primary text-4xl mb-4">
+                        <i class="fa fa-mobile"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-title">轻量APP代做</h3>
+                    <p class="text-gray-700">
+                        开发轻量级应用，功能实用、界面简洁，适合个人和小型企业使用。
+                    </p>
+                </div>
+                <div class="glass-card rounded-2xl p-6 section-transition" style="transition-delay: 240ms">
+                    <div class="text-primary text-4xl mb-4">
+                        <i class="fa fa-tachometer"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-title">趣味网站开发</h3>
+                    <p class="text-gray-700">
+                        价格便宜，非常适合作为您的第一个网站！
+                    </p>
+                </div>
+            </div>
+        </section>
+        <section id="details" class="mb-20 md:mb-32 min-h-[70vh] flex flex-col justify-center section-transition">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center text-title">服务详细介绍</h2>
+            <div class="space-y-16">
+                <div class="glass-card rounded-2xl p-8 md:p-10 section-transition">
+                    <div class="flex flex-col md:flex-row gap-8 items-center">
+                        <div class="md:w-1/3 text-primary text-5xl">
+                            <i class="fa fa-globe"></i>
+                        </div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-2xl font-bold mb-4 text-title">网站快速开发</h3>
+                            <p class="text-gray-700 mb-4">
+                                提供快速高效的网站开发服务，无论是个人博客、企业展示网站，还是简单的电商平台，都能在短时间内完成。
+                            </p>
+                            <p class="text-gray-700">
+                                开发过程中会充分考虑您的需求，确保网站界面简洁的同时保持美观、操作简单，同时保证基本的响应式设计，让网站在手机和电脑上都能正常显示。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl p-8 md:p-10 section-transition" style="transition-delay: 160ms">
+                    <div class="flex flex-col md:flex-row gap-8 items-center">
+                        <div class="md:w-1/3 text-primary text-5xl">
+                            <i class="fa fa-laptop"></i>
+                        </div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-2xl font-bold mb-4 text-title">C++/Python/Java代写</h3>
+                            <p class="text-gray-700 mb-4">
+                                多种编程语言的程序代写服务，包括C++、Python、Java等主流语言。无论是课程作业、小工具开发，还是算法实现，都能为您完成。
+                            </p>
+                            <p class="text-gray-700">
+                                代码会保证基本的可读性和注释，您可以清楚了解程序的工作原理。如果有修改需求，也可以提出，以进行适当调整。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl p-8 md:p-10 section-transition" style="transition-delay: 200ms;">
+                    <div class="flex flex-col md:flex-row gap-8 items-center">
+                        <div class="md:w-1/3 text-primary text-5xl">
+                            <i class="fa fa-mobile"></i>
+                        </div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-2xl font-bold mb-4 text-title">轻量APP代做</h3>
+                            <p class="text-gray-700 mb-4">
+                                如果您需要一个简洁使用的应用，我们可以为您开发轻量级APP。这类应用功能专一，体积小，运行流畅，适合特定场景使用。
+                            </p>
+                            <p class="text-gray-700">
+                                从想法到成品，我们会与您沟通需求细节，确保开发出的APP符合您的预期。轻量APP开发周期短，成本低，是快速实现想法的好选择。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl p-8 md:p-10 section-transition" style="transition-delay: 240ms;">
+                    <div class="flex flex-col md:flex-row gap-8 items-center">
+                        <div class="md:w-1/3 text-primary text-5xl">
+                            <i class="fa fa-tachometer"></i>
+                        </div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-2xl font-bold mb-4 text-title">趣味网站创作</h3>
+                            <p class="text-gray-700 mb-4">
+                                发挥想象，创造一个极具创新的网站！
+                            </p>
+                            <p class="text-gray-700 mb-6">
+                                没有想法吗？没关系，提供创新风格配色和建议，由您慢慢挑选！
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="contact" class="mb-16 min-h-[70vh] flex flex-col justify-center section-transition">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center text-title">咨询&购买</h2>
+            <div class="glass-card rounded-2xl p-8 md:p-10">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <div class="flex items-center section-transition" style="transition-delay: 100ms">
+                        <div>
+                            <h3 class="text-xl font-bold mb-4 text-title">注意事项</h3>
+                            <ul class="space-y-3 text-gray-700 list-disc pl-5">
+                                <li>发送好友申请之后请耐心等待回复</li>
+                                <li>同意之后直接说大概要求，例如："我想做一个贪吃蛇游戏前端，预算298元"</li>
+                                <li>说完大概要求后等待回复，可以的话就直接发详细要求就行了</li>
+                                <li>注：先付后作，不可退款，非诚勿扰</li>
+                                <li>微信号：web-box</li>
+                                <li>微信昵称：web-box</li>
+                                <li>B站：web-box</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script>
+        const raf = window.requestAnimationFrame ||//还在？
+            window.mozRequestAnimationFrame ||
+            window.webkitRequestAnimationFrame ||
+            window.msRequestAnimationFrame;
+        window.addEventListener('load', function () {
+            window.scrollTo({
+                top: 0,
+                behavior: 'instant'
+            });
+        });
+        function createCircleBackground() {
+            const parallaxBg = document.getElementById('parallaxBg');
+            const circleCount = 35;
+            const colors = ['#0058AD', '#FC946C', '#667E71', '#EFEAD7', '#EF9462'];
+            parallaxBg.innerHTML = '';
+            for (let i = 0; i < circleCount; i++) {
+                const circle = document.createElement('div');
+                circle.className = 'bg-circle';
+                const size = Math.random() * 300 + 50;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const top = Math.random() * 100;
+                const left = Math.random() * 100;
+                const delay = Math.random() * 0.5;
+                circle.style.width = `${size}px`;
+                circle.style.height = `${size}px`;
+                circle.style.backgroundColor = color;
+                circle.style.top = `${top}%`;
+                circle.style.left = `${left}%`;
+                circle.style.transitionDelay = `${delay}s`;
+                circle.dataset.initialTop = top;
+                parallaxBg.appendChild(circle);
+            }
+        }
+        function animateCircles(isDarkMode) {
+            const circles = document.querySelectorAll('.bg-circle');
+            const windowHeight = window.innerHeight;
+            circles.forEach(circle => {
+                const initialTop = parseFloat(circle.dataset.initialTop);
+                if (isDarkMode) {
+
+                    const shift = (initialTop + 100) % 100;
+                    circle.style.transform = `translateY(${windowHeight * 0.5}px)`;
+                } else {
+
+                    circle.style.transform = `translateY(-${windowHeight * 0.5}px)`;
+
+                    setTimeout(() => {
+                        circle.style.transform = 'translateY(0)';
+                    }, 50);
+                }
+            });
+        }
+        let scrollStartY = 0;
+        let hasScrolledFromTop = false;
+        let emojiEffectTriggered = false;
+        let isManualScroll = false;
+        let lastScrollTime = 0;
+        let currentPercent = 0;
+        window.addEventListener('wheel', () => {
+            isManualScroll = true;
+            resetManualScrollFlag();
+        }, { passive: true });
+        window.addEventListener('touchmove', () => {
+            isManualScroll = true;
+            resetManualScrollFlag();
+        }, { passive: true });
+        function resetManualScrollFlag() {
+            clearTimeout(lastScrollTime);
+            lastScrollTime = setTimeout(() => {
+                isManualScroll = false;
+            }, 1000);
+        }
+        const themeToggle = document.getElementById('themeToggle');
+        const parallaxBg = document.getElementById('parallaxBg');
+        const body = document.body;
+        let isDarkMode = false;
+        let userHasToggled = false;
+        function loadUserThemePreference() {
+            localStorage.removeItem('preferredTheme');
+            localStorage.removeItem('userHasToggled');
+            autoSwitchThemeByTime();
+            setInterval(autoSwitchThemeByTime, 3600000);
+        }
+        function autoSwitchThemeByTime() {
+            const hour = new Date().getHours();
+            console.log(`当前时间: ${hour}:00，${hour >= 6 && hour < 18 ? '切换为浅色模式' : '切换为深色模式'}`);
+            if (hour >= 18 || hour < 6) {
+                if (!isDarkMode) {
+                    enableDarkMode();
+                }
+            } else {
+                if (isDarkMode) {
+                    disableDarkMode();
+                }
+            }
+        }
+        function enableDarkMode() {
+            if (isDarkMode) return;
+            isDarkMode = true;
+            body.classList.add('dark');
+            themeToggle.classList.add('dark');
+            animateCircles(true);
+            if (userHasToggled) {
+                localStorage.setItem('preferredTheme', 'dark');
+            }
+        }
+        function disableDarkMode() {
+            if (!isDarkMode) return;
+            isDarkMode = false;
+            body.classList.remove('dark');
+            themeToggle.classList.remove('dark');
+            animateCircles(false);
+            if (userHasToggled) {
+                localStorage.setItem('preferredTheme', 'light');
+            }
+        }
+        themeToggle.addEventListener('click', () => {
+            userHasToggled = true;
+            localStorage.setItem('userHasToggled', 'true');
+
+            if (isDarkMode) {
+                disableDarkMode();
+            } else {
+                enableDarkMode();
+            }
+        });
+        function create100Emojis() {
+            const container = document.createElement('div');
+            container.className = 'emoji-container';
+            document.body.appendChild(container);
+            const emojiCount = 50;
+            const emoji = 'ヾ(≧▽≦*)o';
+            for (let i = 0; i < emojiCount; i++) {
+                const emojiElement = document.createElement('div');
+                emojiElement.className = 'emoji-100';
+                emojiElement.textContent = emoji;
+                const leftPos = Math.random() * 100;
+                const size = Math.random() * 20 + 20;
+                const duration = Math.random() * 3 + 2;
+                const delay = Math.random() * 2;
+                emojiElement.style.left = `${leftPos}%`;
+                emojiElement.style.fontSize = `${size}px`;
+                emojiElement.style.animationDuration = `${duration}s`;
+                emojiElement.style.animationDelay = `${delay}s`;
+                emojiElement.style.color = isDarkMode ? '#D4C0A1' : '#8EA6CB';
+                container.appendChild(emojiElement);
+            }
+            setTimeout(() => {
+                container.remove();
+                emojiEffectTriggered = false;
+            }, 7000);
+        }
+        function isAtBottom() {
+            const scrollY = window.scrollY;
+            const windowHeight = window.innerHeight;
+            const documentHeight = Math.max(
+                document.body.scrollHeight,
+                document.body.offsetHeight,
+                document.documentElement.clientHeight,
+                document.documentElement.scrollHeight,
+                document.documentElement.offsetHeight
+            );
+            return scrollY + windowHeight >= documentHeight - 100;
+        }
+        function animatePercentage(targetPercent) {
+            const progressPercentage = document.getElementById('progressPercentage');
+            function update() {
+                if (currentPercent < targetPercent) {
+                    currentPercent = Math.min(currentPercent + 1, targetPercent);
+                    progressPercentage.textContent = `${currentPercent}%`;
+                    raf(update);
+                } else if (currentPercent > targetPercent) {
+                    currentPercent = Math.max(currentPercent - 1, targetPercent);
+                    progressPercentage.textContent = `${currentPercent}%`;
+                    raf(update);
+                }
+            }
+            raf(update);
+        }
+        const sections = document.querySelectorAll('section[id]');
+        const progressMarkers = document.querySelectorAll('.progress-marker');
+        const progressBar = document.getElementById('progressBar');
+        const sectionElements = document.querySelectorAll('.section-transition');
+        function isInViewport(element) {
+            const rect = element.getBoundingClientRect();
+            return (
+                rect.top <= (window.innerHeight || document.documentElement.clientHeight) * 0.7 &&
+                rect.bottom >= 0
+            );
+        }
+        function updateProgress() {
+            const scrollY = window.scrollY;
+            const windowHeight = window.innerHeight;
+            const documentHeight = Math.max(
+                document.body.scrollHeight,
+                document.body.offsetHeight,
+                document.documentElement.clientHeight,
+                document.documentElement.scrollHeight,
+                document.documentElement.offsetHeight
+            );
+            const scrollableHeight = documentHeight - windowHeight;
+            let scrollPercent;
+            if (scrollableHeight <= 0) {
+                scrollPercent = 0;
+            } else if (scrollY <= 5) {
+                scrollPercent = 0;
+            } else if (scrollY + windowHeight >= documentHeight - 5) {
+                scrollPercent = 100;
+            } else {
+                scrollPercent = (scrollY / scrollableHeight) * 100;
+            }
+            scrollPercent = Math.max(0, Math.min(100, scrollPercent));
+            progressBar.style.height = scrollPercent + '%';
+            animatePercentage(Math.round(scrollPercent));
+            progressBar.style.height = scrollPercent + '%';
+            if (Math.abs(currentPercent - scrollPercent) > 0.5) {
+                animatePercentage(Math.round(scrollPercent));
+            }
+            sections.forEach(section => {
+                if (isInViewport(section)) {
+                    const sectionId = section.getAttribute('id');
+                    progressMarkers.forEach(marker => {
+                        marker.classList.remove('active');
+                        marker.querySelector('i').classList.add('opacity-0');
+                        marker.querySelector('i').classList.remove('opacity-100');
+                        if (marker.getAttribute('data-target') === sectionId) {
+                            marker.classList.add('active');
+                            marker.querySelector('i').classList.remove('opacity-0');
+                            marker.querySelector('i').classList.add('opacity-100');
+                        }
+                    });
+                }
+            });
+            if (!isDarkMode) {
+                const circles = document.querySelectorAll('.bg-circle');
+                circles.forEach((circle, index) => {
+                    const speed = 0.05 * (index % 3 + 1);
+                    circle.style.transform = `translateY(${scrollY * speed}px)`;
+                });
+            }
+            sectionElements.forEach(element => {
+                if (isInViewport(element) && !element.classList.contains('section-visible')) {
+                    element.classList.add('section-visible');
+                }
+            });
+        }
+        progressMarkers.forEach(marker => {
+            marker.addEventListener('click', () => {
+                isManualScroll = false;
+                const targetId = marker.getAttribute('data-target');
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                isManualScroll = false;
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+        let scrollThrottleTimer;
+        function throttledUpdateProgress() {
+            clearTimeout(scrollThrottleTimer);
+            scrollThrottleTimer = setTimeout(() => {
+                raf(updateProgress);
+            }, 15);
+        }
+
+        window.addEventListener('scroll', throttledUpdateProgress, { passive: true });
+        window.addEventListener('load', () => {
+            createCircleBackground();
+            loadUserThemePreference();
+            updateProgress();
+            setTimeout(() => {
+                raf(updateProgress);
+            }, 100);
+        });//补药复制代码啊`(*>﹏<*)′
+    </script>
+</body>
+</html>
